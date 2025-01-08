@@ -7,6 +7,8 @@ import (
 	"os"
 	"sync"
 	"time"
+
+	"golang.org/x/exp/rand"
 )
 
 func main() {
@@ -16,6 +18,7 @@ func main() {
 	testDuration := flag.Int("time", 10, "Test duration in seconds")
 	parallelism := flag.Int("threads", 1, "Number of parallel threads")
 	mode := flag.String("mode", "write", "Mode: read, write, or mixed")
+	writeRatio := flag.Int("write-ratio", 50, "Write-to-read ratio (0-100)")
 	flag.Parse()
 
 	// Open file for testing
@@ -50,23 +53,28 @@ func main() {
 					return
 				default:
 					if *mode == "write" || *mode == "mixed" {
-						if _, err := file.Write(block); err != nil {
-							fmt.Printf("Error writing to file: %v\n", err)
-							return
+						if rand.Intn(100) < *writeRatio {
+							if _, err := file.Write(block); err != nil {
+								fmt.Printf("Error writing to file: %v\n", err)
+								return
+							}
+							count++
 						}
 					}
 
 					if *mode == "read" || *mode == "mixed" {
-						if _, err := file.Seek(0, io.SeekStart); err != nil {
-							fmt.Printf("Error seeking file: %v\n", err)
-							return
-						}
-						if _, err := file.Read(block); err != nil && err != io.EOF {
-							fmt.Printf("Error reading file: %v\n", err)
-							return
+						if rand.Intn(100) >= *writeRatio {
+							if _, err := file.Seek(0, io.SeekStart); err != nil {
+								fmt.Printf("Error seeking file: %v\n", err)
+								return
+							}
+							if _, err := file.Read(block); err != nil && err != io.EOF {
+								fmt.Printf("Error reading file: %v\n", err)
+								return
+							}
+							count++
 						}
 					}
-					count++
 				}
 			}
 		}(i)
