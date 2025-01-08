@@ -1,0 +1,30 @@
+# Binaries for programs and plugins
+*.exe
+*.dll
+*.so
+*.dylib
+*.out
+*.a
+
+# Test binary, test coverage, and logs
+*.test
+*.log
+
+# Go dependency files
+vendor/
+
+# Editor and IDE metadata
+.idea/
+*.swp
+*.swo
+*.bak
+*.tmp
+*.~ 
+.vscode/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+__debug_bin*
+testfile
